@@ -1,0 +1,8 @@
+.env
+backups/*
+!backups/.gitkeep
+data/notes.db
+data/notes.db-shm
+data/notes.db-wal
+__pycache__/
+*.py[cod]

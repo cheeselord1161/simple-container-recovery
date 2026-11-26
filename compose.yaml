@@ -1,0 +1,60 @@
+services:
+  backend:
+    build:
+      context: ./app
+      dockerfile: Containerfile
+    container_name: mini-cloud-backend
+    restart: always
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=2).read()"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+    environment:
+      DB_PATH: /home/appuser/app/data/workload.sqlite3
+      BACKUP_DIR: /backups
+    volumes:
+      - ./backups:/backups:ro,z
+    networks:
+      - internal_net
+
+  proxy:
+    image: docker.io/library/nginx:alpine
+    container_name: mini-cloud-nginx
+    restart: always
+    ports:
+      - "127.0.0.1:${LAB_PORT:-8080}:80"
+    volumes:
+      - ./nginx/default.conf.template:/etc/nginx/templates/default.conf.template:ro,Z
+    environment:
+      NGINX_ENTRYPOINT_LOCAL_RESOLVERS: "1"
+      NGINX_ENVSUBST_FILTER: "^NGINX_LOCAL_RESOLVERS$"
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks:
+      - internal_net
+
+  backup:
+    build:
+      context: ./app
+      dockerfile: Containerfile
+    container_name: workload-backup
+    command: ["python3", "backup.py"]
+    restart: always
+    environment:
+      BACKUP_DIR: /backups
+      BACKUP_INTERVAL_SECONDS: ${BACKUP_INTERVAL_SECONDS:-60}
+      BACKUP_RETENTION: ${BACKUP_RETENTION:-60}
+      BACKEND_URL: http://backend:8000
+    volumes:
+      - ./backups:/backups:z
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks:
+      - internal_net
+
+networks:
+  internal_net:
+    driver: bridge
