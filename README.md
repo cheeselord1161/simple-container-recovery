@@ -1,6 +1,6 @@
-# Container Recovery Lab
+# Simple Container Recovery
 
-A small learning project for container restarts, service discovery, database snapshots, and recovery. The web app is intentionally a simple workload: it stores up to 1,000 short records in SQLite inside the backend container.
+A starter template for a containerized database-backed service. It includes a Python and SQLite example workload, automatic container restarts, dynamic proxy discovery, and scheduled database backups.
 
 ## Start the lab
 
@@ -77,10 +77,6 @@ podman exec mini-cloud-nginx nginx -t
 ```
 
 Backups are stored locally; copy them elsewhere if you want protection from losing the host machine. This is a learning setup, not a hardened public service: the sample app has no user accounts, and the internal backup endpoint relies on the private Compose network. The web port is available only from the host machine.
-
-## Existing prototype data
-
-The previous QuickDrop prototype stored notes in `data/notes.db`. This version no longer reads or changes that file, so it is left in place untouched.
 
 ## License
 
